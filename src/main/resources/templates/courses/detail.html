@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title th:text="${course.title}">Course</title>
+	<link rel="stylesheet" th:href="@{/css/styles.css}" />
+</head>
+<body>
+	<div th:replace="~{fragments :: header}"></div>
+	<main class="container">
+		<p class="meta"><a th:href="@{/courses}">← Back to catalog</a></p>
+		<h1 th:text="${course.title}">Course title</h1>
+		<p><span class="badge" th:text="${course.category.name}">Category</span></p>
+		<div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+		<div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+		<div class="card">
+			<h2>Description</h2>
+			<p th:text="${course.description} ?: 'No description.'">Description</p>
+			<p class="meta">
+				Enrolled: <strong th:text="${enrolledCount}">0</strong> /
+				<strong th:text="${course.maxStudents}">0</strong> seats
+			</p>
+			<p class="meta" th:if="${enrolledCount >= course.maxStudents}" style="color: red;">
+				⚠️ This course is full.
+			</p>
+			<div class="actions" sec:authorize="hasRole('STUDENT')">
+				<th:block th:if="${isEnrolled}">
+					<p class="meta" style="color: green;">
+						✓ You are enrolled in this course.
+					</p>
+					<form th:action="@{/courses/{id}/unenroll(id=${course.id})}" method="post">
+						<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+						<button type="submit" class="btn btn-danger">Unenroll</button>
+					</form>
+				</th:block>
+				<th:block th:if="${!isEnrolled}">
+					<form th:action="@{/courses/{id}/enroll(id=${course.id})}" method="post">
+						<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+						<button type="submit" class="btn btn-primary" th:disabled="${enrolledCount >= course.maxStudents}">Enroll in this course</button>
+					</form>
+				</th:block>
+			</div>
+			<p class="meta" sec:authorize="!isAuthenticated()">
+				<a th:href="@{/login}">Sign in</a> to enroll.
+			</p>
+		</div>
+	</main>
+</body>
+</html>

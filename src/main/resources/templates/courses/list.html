@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Courses</title>
+	<link rel="stylesheet" th:href="@{/css/styles.css}" />
+</head>
+<body>
+	<div th:replace="~{fragments :: header}"></div>
+	<main class="container">
+		<h1>Course catalog</h1>
+		<div class="card">
+			<table>
+				<thead>
+					<tr>
+						<th>Title</th>
+						<th>Category</th>
+						<th>Capacity</th>
+						<th>Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="c : ${courses}">
+						<td>
+							<a th:href="@{/courses/{id}(id=${c.id})}" th:text="${c.title}">Title</a>
+						</td>
+						<td><span class="badge" th:text="${c.category.name}">Category</span></td>
+						<td th:text="${enrolledCounts[c.id]} + ' / ' + ${c.maxStudents}">0/0</td>
+						<td>
+							<form th:if="${#authentication.principal != 'anonymousUser'}" th:action="@{/courses/{id}/enroll(id=${c.id})}" method="post" style="display: inline;">
+								<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+								<button type="submit" class="btn btn-small">Enroll</button>
+							</form>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			<p th:if="${#lists.isEmpty(courses)}" class="meta">No courses yet.</p>
+		</div>
+	</main>
+</body>
+</html>

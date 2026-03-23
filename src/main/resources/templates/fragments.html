@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+	<header th:fragment="header" class="site-header">
+		<a th:href="@{/}" class="brand">Đăng ký học phần</a>
+		<nav class="main-nav">
+			<a th:href="@{/}">Trang Home</a>
+			<a th:href="@{/courses}">Courses</a>
+			<th:block sec:authorize="isAuthenticated()">
+				<a th:href="@{/my-enrollments}">My Courses</a>
+			</th:block>
+			<th:block sec:authorize="hasRole('ADMIN')">
+				<a th:href="@{/admin/categories}">Admin: Categories</a>
+				<a th:href="@{/admin/courses}">Admin: Courses</a>
+			</th:block>
+			<th:block sec:authorize="!isAuthenticated()">
+				<a th:href="@{/login}">Sign in</a>
+				<a th:href="@{/register}">Register</a>
+			</th:block>
+			<th:block sec:authorize="isAuthenticated()">
+				<form th:action="@{/logout}" method="post" style="display:inline;">
+					<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+					<button type="submit" class="btn btn-ghost">Sign out</button>
+				</form>
+			</th:block>
+		</nav>
+	</header>
+</body>
+</html>

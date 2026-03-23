@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Trang chủ — Danh sách học phần</title>
+	<link rel="stylesheet" th:href="@{/css/styles.css}" />
+	<style>
+		.page-intro { margin-bottom: 1.25rem; }
+		.course-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+		.course-card { overflow: hidden; display: flex; flex-direction: column; }
+		.course-card figure { margin: 0; }
+		.course-card .illustration {
+			width: 100%;
+			height: 180px;
+			object-fit: cover;
+			display: block;
+			border-bottom: 1px solid var(--border);
+		}
+		.course-card figcaption {
+			font-size: 0.75rem;
+			color: var(--muted);
+			padding: 0.35rem 1rem 0;
+		}
+		.course-card .body { padding: 1rem 1.25rem 1.25rem; flex: 1; }
+		.course-card .course-name {
+			font-size: 1.1rem;
+			font-weight: 600;
+			margin: 0 0 0.75rem;
+			line-height: 1.35;
+		}
+		.course-fields { margin: 0; padding: 0; list-style: none; font-size: 0.92rem; }
+		.course-fields li { margin: 0.4rem 0; color: var(--muted); }
+		.course-fields .label { color: var(--text); font-weight: 600; margin-right: 0.35rem; }
+		.pagination-bar {
+			display: flex;
+			align-items: center;
+			gap: 1rem;
+			margin-top: 1.75rem;
+			flex-wrap: wrap;
+			padding-top: 1rem;
+			border-top: 1px solid var(--border);
+		}
+		.pagination-bar .disabled { opacity: 0.45; pointer-events: none; }
+		.page-size-note { font-size: 0.9rem; color: var(--muted); }
+		.page-counter {
+			display: inline-block;
+			margin-top: 0.5rem;
+			padding: 0.35rem 0.75rem;
+			border-radius: 8px;
+			background: rgba(61, 139, 253, 0.12);
+			border: 1px solid var(--border);
+			font-size: 0.95rem;
+			color: var(--text);
+		}
+	</style>
+</head>
+<body>
+	<div th:replace="~{fragments :: header}"></div>
+	<main class="container">
+		<header class="page-intro">
+			<h1>Trang Home — Danh sách học phần</h1>
+			<p class="page-size-note" th:text="|Tổng số học phần trong hệ thống: ${coursePage.totalElements}. Trang ${coursePage.number + 1} / ${coursePage.totalPages}.|"></p>
+			<p class="page-counter">
+				Trang này đang hiển thị:
+				<strong th:text="${coursePage.numberOfElements}">0</strong>
+				/ <strong th:text="${homePageSize}">5</strong> học phần
+			</p>
+		</header>
+
+		<div class="course-grid">
+			<article th:each="course : ${coursePage.content}" class="card course-card">
+				<figure>
+					<img class="illustration"
+						 th:src="${course.image != null and !#strings.isEmpty(course.image)} ? ${course.image} : 'https://placehold.co/480x270/1a2332/8b9cb3?text=Học+phần'"
+						 th:alt="|Hình ảnh minh họa: ${course.title}|" />
+					<figcaption>Hình ảnh minh họa</figcaption>
+				</figure>
+				<div class="body">
+					<h2 class="course-name">
+						<span class="label" style="display:block;font-size:0.78rem;font-weight:600;color:var(--muted);margin-bottom:0.2rem;">Tên học phần</span>
+						<span th:text="${course.title}">Tên học phần</span>
+					</h2>
+					<ul class="course-fields">
+						<li>
+							<span class="label">Số tín chỉ:</span>
+							<span th:text="${course.credits != null} ? ${course.credits} : '—'">—</span>
+						</li>
+						<li>
+							<span class="label">Giảng viên:</span>
+							<span th:text="${course.lecturer != null and !#strings.isEmpty(course.lecturer)} ? ${course.lecturer} : '—'">—</span>
+						</li>
+					</ul>
+					<p class="meta" style="margin-top:0.75rem;margin-bottom:0;" th:if="${course.category != null}">
+						<span class="badge" th:text="${course.category.name}">Danh mục</span>
+					</p>
+				</div>
+			</article>
+		</div>
+
+		<p th:if="${coursePage.totalElements == 0}" class="meta">Chưa có học phần nào trong hệ thống.</p>
+
+		<nav class="pagination-bar" aria-label="Phân trang danh sách học phần" th:with="sortParam='id,asc',ps=${homePageSize}">
+			<a th:if="${coursePage.hasPrevious()}" class="btn btn-ghost"
+			   th:href="@{/home(page=${coursePage.number - 1}, size=${ps}, sort=${sortParam})}">Trang trước</a>
+			<span th:unless="${coursePage.hasPrevious()}" class="btn btn-ghost disabled">Trang trước</span>
+			<span class="meta" th:text="|Trang ${coursePage.number + 1} / ${coursePage.totalPages}|">1 / 1</span>
+			<a th:if="${coursePage.hasNext()}" class="btn btn-ghost"
+			   th:href="@{/home(page=${coursePage.number + 1}, size=${ps}, sort=${sortParam})}">Trang sau</a>
+			<span th:unless="${coursePage.hasNext()}" class="btn btn-ghost disabled">Trang sau</span>
+		</nav>
+	</main>
+</body>
+</html>

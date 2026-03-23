@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Categories</title>
+	<link rel="stylesheet" th:href="@{/css/styles.css}" />
+</head>
+<body>
+	<div th:replace="~{fragments :: header}"></div>
+	<main class="container">
+		<h1>Categories</h1>
+		<div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+		<p><a class="btn btn-primary" th:href="@{/admin/categories/new}">New category</a></p>
+		<div class="card">
+			<table>
+				<thead>
+					<tr>
+						<th>Name</th>
+						<th>Description</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="cat : ${categories}">
+						<td th:text="${cat.name}">Name</td>
+						<td th:text="${cat.description}">—</td>
+						<td><a th:href="@{/admin/categories/{id}/edit(id=${cat.id})}">Edit</a></td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</main>
+</body>
+</html>

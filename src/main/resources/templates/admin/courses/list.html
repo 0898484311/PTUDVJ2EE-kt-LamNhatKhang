@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Quản lý học phần</title>
+	<link rel="stylesheet" th:href="@{/css/styles.css}" />
+</head>
+<body>
+	<div th:replace="~{fragments :: header}"></div>
+	<main class="container">
+		<h1>Quản lý học phần</h1>
+		<div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+		<div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+		<p><a class="btn btn-primary" th:href="@{/admin/courses/new}">Thêm học phần</a></p>
+		<div class="card">
+			<table>
+				<thead>
+					<tr>
+						<th>Tên học phần</th>
+						<th>Danh mục</th>
+						<th>Tín chỉ</th>
+						<th>Sĩ số tối đa</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="c : ${courses}">
+						<td th:text="${c.title}">—</td>
+						<td th:text="${c.category != null} ? ${c.category.name} : '—'">—</td>
+						<td th:text="${c.credits != null} ? ${c.credits} : '—'">—</td>
+						<td th:text="${c.maxStudents}">0</td>
+						<td>
+							<a th:href="@{/admin/courses/{id}/edit(id=${c.id})}">Sửa</a>
+							<span class="meta"> · </span>
+							<form th:action="@{/admin/courses/{id}/delete(id=${c.id})}" method="post" style="display:inline;"
+								  onsubmit="return confirm('Xóa học phần này?');">
+								<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+								<button type="submit" class="btn btn-ghost" style="padding:0;font-size:inherit;color:var(--danger);">Xóa</button>
+							</form>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			<p th:if="${#lists.isEmpty(courses)}" class="meta">Chưa có học phần nào.</p>
+		</div>
+	</main>
+</body>
+</html>
